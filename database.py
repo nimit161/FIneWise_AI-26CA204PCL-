@@ -4,6 +4,7 @@ Central SQLAlchemy engine and scoped_session factory.
 Imported by app (after .env bootstrap) and by db_utils. Do not import app from here.
 """
 import os
+import tempfile
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import scoped_session, sessionmaker
@@ -18,9 +19,13 @@ def _build_engine():
     url = Config.DATABASE_URL
 
     if os.environ.get("VERCEL") and str(url).startswith("sqlite"):
-        url = "sqlite:////tmp/finwise.db"
+        url = "sqlite:///" + os.path.join(tempfile.gettempdir(), "finwise.db")
 
     is_sqlite = str(url).startswith("sqlite")
+    kw = {
+        "echo": getattr(Config, "SQLALCHEMY_ECHO", False),
+        "pool_pre_ping": True,
+    }
     if is_sqlite:
         # Default QueuePool (size 5 + overflow) exhausts under threaded Flask + scoped_session.
         # NullPool opens a fresh connection per checkout and closes on return — no QueuePool timeout.
