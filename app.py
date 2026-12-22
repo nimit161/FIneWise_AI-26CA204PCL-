@@ -51,8 +51,9 @@ def _bootstrap_env_if_missing():
             "      Dev SMS: leave SMS_PROVIDER=console (OTP still prints in the terminal)."
         )
 
-
-_bootstrap_env_if_missing()
+if not os.environ.get("VERCEL"):
+    _bootstrap_env_if_missing()
+# _bootstrap_env_if_missing()
 
 from config import Config
 from models import (
